@@ -172,13 +172,13 @@ def bench(cfg, n=300, keepalive=False, base=20000):
 
 
 CONFIGS = [
-    dict(name="A. 現行（RS256 / ECDSA証明書 / X25519）", jws="RS256", cert="ecdsa", group="X25519"),
-    dict(name="A'. 現行（ES256 / ECDSA証明書 / X25519）", jws="ES256", cert="ecdsa", group="X25519"),
-    dict(name="B. 鍵交換のみPQ（ES256 / ECDSA / X25519MLKEM768）", jws="ES256", cert="ecdsa", group="X25519MLKEM768"),
-    dict(name="C. トークンPQ（ML-DSA-44 / ECDSA / X25519MLKEM768）", jws="ML-DSA-44", cert="ecdsa", group="X25519MLKEM768"),
-    dict(name="D. トークン複合（ML-DSA-44-ES256 / ECDSA / X25519MLKEM768）", jws="ML-DSA-44-ES256", cert="ecdsa", group="X25519MLKEM768"),
-    dict(name="E. フルPQ（ML-DSA-44 / ML-DSA-44証明書 / X25519MLKEM768）", jws="ML-DSA-44", cert="mldsa44", group="X25519MLKEM768"),
-    dict(name="F. フルPQ高強度（ML-DSA-65 / ML-DSA-65証明書 / X25519MLKEM768）", jws="ML-DSA-65", cert="mldsa65", group="X25519MLKEM768"),
+    dict(name="A. Current (RS256 / ECDSA cert / X25519)", jws="RS256", cert="ecdsa", group="X25519"),
+    dict(name="A'. Current (ES256 / ECDSA cert / X25519)", jws="ES256", cert="ecdsa", group="X25519"),
+    dict(name="B. PQ key exchange only (ES256 / ECDSA / X25519MLKEM768)", jws="ES256", cert="ecdsa", group="X25519MLKEM768"),
+    dict(name="C. PQ tokens (ML-DSA-44 / ECDSA / X25519MLKEM768)", jws="ML-DSA-44", cert="ecdsa", group="X25519MLKEM768"),
+    dict(name="D. Composite tokens (ML-DSA-44-ES256 / ECDSA / X25519MLKEM768)", jws="ML-DSA-44-ES256", cert="ecdsa", group="X25519MLKEM768"),
+    dict(name="E. Full PQ (ML-DSA-44 / ML-DSA-44 cert / X25519MLKEM768)", jws="ML-DSA-44", cert="mldsa44", group="X25519MLKEM768"),
+    dict(name="F. Full PQ, higher strength (ML-DSA-65 / ML-DSA-65 cert / X25519MLKEM768)", jws="ML-DSA-65", cert="mldsa65", group="X25519MLKEM768"),
 ]
 
 if __name__ == "__main__":
