@@ -118,3 +118,7 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 - 環境間で比べやすいのは絶対値より比率です（ML-DSA-44署名÷ES256署名、構成E÷A′など）。
 - `MODE=quick` はばらつきが大きいため、比較には `full` の結果を使ってください。
 - 通信はすべてループバックです。WANの影響は `summary.json` の `wan` にモデル値として出ます。
+
+## ライセンス
+
+MIT License（`LICENSE` を参照）。
