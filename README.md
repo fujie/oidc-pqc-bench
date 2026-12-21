@@ -1,47 +1,49 @@
-# OIDC PQC オーバーヘッド・ベンチマーク（可搬版）
+# OIDC PQC Overhead Benchmark (portable edition)
 
-OpenID ConnectのPQC対応（ML-DSAトークン署名、ハイブリッドTLS鍵合意、ML-DSA証明書）による性能オーバーヘッドを、任意のサーバやクラウドVMで計測し、環境間で比較するためのパッケージです。論文「Post-Quantum OpenID Connect」の計測（E1〜E3）と同じ内容を実行します。
+**English** | [日本語](README.ja.md)
 
-**Python・ライブラリ・OpenSSLのバージョンはスクリプトが自動でそろえます。** システムにあるPythonやOpenSSLは使いません。
+This package measures the performance overhead of making OpenID Connect post-quantum ready (ML-DSA token signatures, hybrid TLS key exchange, ML-DSA certificates) on any server or cloud VM, and compares the results across environments. It runs the same experiments (E1–E3) as the paper "Post-Quantum OpenID Connect".
 
-## すぐに始める
+**The scripts pin the versions of Python, the libraries and OpenSSL for you.** The system Python and OpenSSL are not used.
+
+## Quick start
 
 ```
 LABEL=aws-c7i-large INSTANCE_TYPE=c7i.large ./run.sh
 ```
 
-これだけで、ツールチェーンの準備、計測、集計、結果のアーカイブ化まで行います。初回はツールチェーンの準備に5〜15分かかります（OpenSSLとcryptographyのビルド。2回目以降は数秒）。
+This one command prepares the toolchain, runs the measurements, summarizes them and archives the results. The first run spends 5–15 minutes preparing the toolchain (building OpenSSL and cryptography); later runs take a few seconds.
 
-コンパイラ、make、perl、curlがない場合は、インストールするか確認されます。確認なしで入れる場合は `AUTO_INSTALL_DEPS=1 ./run.sh` としてください（root以外ではsudoを使います）。
+If a C compiler, make, perl or curl is missing, the script asks before installing it. To install without asking, run `AUTO_INSTALL_DEPS=1 ./run.sh` (sudo is used when not running as root).
 
-## 固定されるバージョン
+## Pinned versions
 
-| 対象 | バージョン | 固定方法 |
+| Component | Version | How it is pinned |
 | --- | --- | --- |
-| uv（Python管理ツール） | 0.14.0 | 公式リリースをSHA-256で検証 |
-| OpenSSL | 3.6.5 | 公式tarballをSHA-256で検証し、`-O3` 付きの同じ設定でソースからビルド |
-| Python | 3.13.18 | uvが配布するビルドを `.tools/python` に導入 |
-| cryptography | 50.0.1 | 公式ソースをSHA-256で検証し、上記OpenSSL 3.6.5に静的リンクしてビルド |
-| Rust（cryptographyのビルド用） | 1.100.1 | 公式rustup 1.29.4をSHA-256で検証。ビルド後に削除 |
-| pyOpenSSL ほか | 26.5.1（cffi 2.1.1、pycparser 3.12） | `requirements.lock` でハッシュ固定 |
+| uv (Python manager) | 0.14.0 | Official release, verified by SHA-256 |
+| OpenSSL | 3.6.5 | Official tarball, verified by SHA-256, built from source with the same configuration and `-O3` |
+| Python | 3.13.18 | uv-distributed build installed into `.tools/python` |
+| cryptography | 50.0.1 | Official source, verified by SHA-256, built and statically linked against the OpenSSL 3.6.5 above |
+| Rust (to build cryptography) | 1.100.1 | Official rustup 1.29.4, verified by SHA-256; removed after the build |
+| pyOpenSSL and others | 26.5.1 (cffi 2.1.1, pycparser 3.12) | Hash-locked in `requirements.lock` |
 
-**E1〜E3のすべてが同じOpenSSL 3.6.5（`-O3`）を使います。** 配布されているcryptographyのwheelは、プラットフォームによって同梱OpenSSLのビルド条件が異なり、macOS arm64版は最適化なしでビルドされていて、ML-DSAなどが数倍遅く出ます。これを避けるため、cryptographyはソースからビルドします。実際に使われたOpenSSLのバージョンとコンパイルオプションは `env.json` の `cryptography.openssl_cflags` に記録されます。
+**E1–E3 all use the same OpenSSL 3.6.5 (`-O3`).** The published cryptography wheels bundle OpenSSL builds that differ by platform; the macOS arm64 wheel is built without optimization, which makes ML-DSA and other algorithms several times slower. To avoid this, cryptography is built from source. The OpenSSL version and compiler flags actually used are recorded in `cryptography.openssl_cflags` in `env.json`.
 
-値は `versions.env`、`requirements.lock`、`build-constraints.txt` にまとまっています。導入物はすべてこのフォルダ内の `.tools/`（約0.5GB）と `.venv/` に置かれ、システムには入りません。
+The pinned values live in `versions.env`, `requirements.lock` and `build-constraints.txt`. Everything is installed into `.tools/` (about 0.5 GB) and `.venv/` inside this folder; nothing is installed system-wide.
 
-Cコンパイラだけはシステムのものを使います（OpenSSLのビルドと計測ハーネスのコンパイル）。コンパイラのバージョンは結果の `env.json` に記録されます。
+Only the C compiler comes from the system (to build OpenSSL and the measurement harness). Its version is recorded in `env.json`.
 
-## 実行方法
+## Running
 
-### A. ネイティブ（Linux x86_64 / aarch64、macOS）
+### A. Native (Linux x86_64 / aarch64, macOS)
 
 ```
-./run.sh                 # 本計測（2 vCPUで約10〜15分＋初回準備）
-MODE=quick ./run.sh      # 動作確認（約2〜3分＋初回準備）
-./setup.sh               # ツールチェーンの準備だけ行う
+./run.sh                 # full run (about 10–15 min on 2 vCPUs, plus first-time setup)
+MODE=quick ./run.sh      # smoke test (about 2–3 min, plus first-time setup)
+./setup.sh               # prepare the toolchain only
 ```
 
-対応：glibc系Linux（Ubuntu、Debian、RHEL系、Amazon Linux、SUSE）とmacOS。Alpineなどmusl系はDockerを使ってください。
+Supported: glibc-based Linux (Ubuntu, Debian, RHEL family, Amazon Linux, SUSE) and macOS. For musl-based systems such as Alpine, use Docker.
 
 ### B. Docker
 
@@ -51,74 +53,74 @@ mkdir -p results
 docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTANCE_TYPE=c7i.large oidc-pqc-bench
 ```
 
-イメージ内でも同じ `setup.sh` を使うため、ネイティブ実行とバージョンは同一です。
+The image runs the same `setup.sh`, so the versions are identical to a native run.
 
-### 環境変数
+### Environment variables
 
-| 変数 | 意味 | 既定値 |
+| Variable | Meaning | Default |
 | --- | --- | --- |
-| `LABEL` | 比較表に出す環境名 | ホスト名 |
-| `INSTANCE_TYPE` | インスタンスタイプ等（任意） | 空 |
-| `NOTES` | メモ（任意） | 空 |
-| `MODE` | `full` または `quick` | `full` |
-| `SKIP` | 省略する実験（例：`"e3"`） | 空 |
-| `AUTO_INSTALL_DEPS` | `1` で不足するOSパッケージを確認なしで導入 | `0` |
-| `FORCE` | `1` で `setup.sh` がツールチェーンを作り直す | `0` |
-| `KEEP_RUST` | `1` でビルド後もRustを残す | `0` |
-| `OUT_ROOT` | 結果の出力先 | `./results` |
+| `LABEL` | Environment name shown in comparison tables | host name |
+| `INSTANCE_TYPE` | Instance type or similar (optional) | empty |
+| `NOTES` | Free-form notes (optional) | empty |
+| `MODE` | `full` or `quick` | `full` |
+| `SKIP` | Experiments to skip (e.g. `"e3"`) | empty |
+| `AUTO_INSTALL_DEPS` | `1` installs missing OS packages without asking | `0` |
+| `FORCE` | `1` makes `setup.sh` rebuild the toolchain | `0` |
+| `KEEP_RUST` | `1` keeps Rust after the build | `0` |
+| `OUT_ROOT` | Output directory for results | `./results` |
 
-## 計測内容
+## What is measured
 
-| 実験 | 内容 | 所要時間の目安（2 vCPU） |
+| Experiment | Content | Approx. time (2 vCPUs) |
 | --- | --- | --- |
-| E1 | JWS（RS256/ES256/EdDSA/ML-DSA-44/65/87/複合署名）の署名・検証時間とトークンサイズ | 約1.5分 |
-| E2 | TLS 1.3フルハンドシェイクのCPU時間と送信バイト数（証明書5種×鍵合意4種、1,500回×3） | 約5分 |
-| E3 | OP・RP・RSを別プロセスで動かす認可コードフロー（7構成×新規/プール、500ログイン×3ラウンド） | 約5分 |
+| E1 | JWS sign/verify time and token size (RS256, ES256, EdDSA, ML-DSA-44/65/87, composite) | about 1.5 min |
+| E2 | TLS 1.3 full-handshake CPU time and bytes sent (5 certificate types × 4 key exchanges, 1,500 handshakes × 3) | about 5 min |
+| E3 | Authorization code flow with OP, RP and RS as separate processes (7 configurations × cold/pooled, 500 logins × 3 rounds) | about 5 min |
 
-## 結果
+## Results
 
-`results/<LABEL>-<日時>/` に次のファイルができ、同名の `.tar.gz` にまとめられます。
+Each run writes the following files to `results/<LABEL>-<timestamp>/` and packs them into a `.tar.gz` of the same name.
 
-- `env.json`：CPU、コア数、OS、仮想化、各バージョン、`pinned_ok`（固定バージョンどおりに実行できたか）
-- `jws.json`、`tls_raw.jsonl`、`e2e_runs.json`：生データ
-- `summary.json`、`summary.md`：集計結果（中央値、構成A′比の増加率、WANモデル）
+- `env.json`: CPU, core count, OS, virtualization, versions, and `pinned_ok` (whether the run used the pinned versions)
+- `jws.json`, `tls_raw.jsonl`, `e2e_runs.json`: raw data
+- `summary.json`, `summary.md`: summary (medians, increase over configuration A′, WAN model)
 
-## 複数環境の比較
+## Comparing environments
 
-各環境の `.tar.gz` を1か所に集めて実行します。
+Collect the `.tar.gz` files from each environment in one place and run:
 
 ```
 .venv/bin/python tools/compare.py results/*.tar.gz data/cloud-xeon-2vcpu-sandbox -o compare
 ```
 
-`compare.html`（環境一覧、主要な比率、E1〜E3の比較表）と `compare.csv`（1環境1行の主要指標）ができます。環境一覧の「Pinned toolchain」が `yes` でない結果は、バージョンが異なるため比較から外してください。`data/` の公開データ（下記）を比較に加えることもできます。
+This produces `compare.html` (environment list, key ratios, E1–E3 comparison tables) and `compare.csv` (one row of key metrics per environment). Leave out any result whose "Pinned toolchain" is not `yes`, because its versions differ. You can also add the published data in `data/` (below) to the comparison.
 
-## 公開データ（`data/`）
+## Published data (`data/`)
 
-論文で使った計測結果です。すべて同じ固定ツールチェーン（OpenSSL 3.6.5 `-O3`、cryptography 50.0.1をソースからビルド）で、`MODE=full` で計測しました。
+These are the measurements used in the paper. All were taken with the same pinned toolchain (OpenSSL 3.6.5 `-O3`, cryptography 50.0.1 built from source) in `MODE=full`.
 
-| ディレクトリ | CPU | 備考 |
+| Directory | CPU | Notes |
 | --- | --- | --- |
 | `apple-m6-mac-mini` | Apple M6 | Mac mini |
 | `apple-m2-macbook-air` | Apple M2 | MacBook Air |
-| `cloud-xeon-2vcpu-sandbox` | Intel Xeon（2 vCPU） | クラウドVM上のコンテナ。論文の基準環境 |
-| `azure-epyc7763-4vcpu` | AMD EPYC 7763（4 vCPU） | Azure VM |
-| `intel-celeron-n5095` | Intel Celeron N5095 | 小型PC |
+| `cloud-xeon-2vcpu-sandbox` | Intel Xeon (2 vCPUs) | Container on a cloud VM; the paper's reference environment |
+| `azure-epyc7763-4vcpu` | AMD EPYC 7763 (4 vCPUs) | Azure VM |
+| `intel-celeron-n5095` | Intel Celeron N5095 | Small-form-factor PC |
 
-次の2つは比較には使わず、記録として残しています。
+The following two are kept as records and are not used in comparisons:
 
-- `apple-m2-macbook-air-wheel-unoptimized`：cryptographyの配布wheelを使った旧版での計測。同梱OpenSSLが最適化なしでビルドされており、ML-DSA-44署名が約9.5倍遅く出ています。ソースからビルドするようにした理由です。
-- `cloud-xeon-2vcpu-sandbox-wheel-openssl402`：論文初稿の計測（E1・E3はwheel同梱のOpenSSL 4.0.2を使用）。
+- `apple-m2-macbook-air-wheel-unoptimized`: run with an earlier version that used the published cryptography wheel. Its bundled OpenSSL was built without optimization, so ML-DSA-44 signing appears about 9.5 times slower. This is why cryptography is now built from source.
+- `cloud-xeon-2vcpu-sandbox-wheel-openssl402`: the measurement for the paper's first draft (E1 and E3 used OpenSSL 4.0.2 bundled in the wheel).
 
-`data/compare-5env.html` と `data/compare-5env.csv` は、上の5環境を `tools/compare.py` でまとめたものです。
+`data/compare-5env.html` and `data/compare-5env.csv` combine the five environments above using `tools/compare.py`.
 
-## 正確に計測するための注意
+## Tips for accurate measurements
 
-- 計測中は他の負荷をかけないでください。クラウドではバースト型（AWSのt系など）を避け、専有に近いインスタンスを推奨します。
-- 環境間で比べやすいのは絶対値より比率です（ML-DSA-44署名÷ES256署名、構成E÷A′など）。
-- `MODE=quick` はばらつきが大きいため、比較には `full` の結果を使ってください。
-- 通信はすべてループバックです。WANの影響は `summary.json` の `wan` にモデル値として出ます。
+- Keep the machine otherwise idle during a run. In the cloud, avoid burstable instances (such as AWS t-series) and prefer instances close to dedicated.
+- For the cryptographic primitives (E1, E2), ratios (e.g. ML-DSA-44 sign ÷ ES256 sign) compare across environments better than absolute values. For the end-to-end flow (E3), percentage increases depend on the harness's fixed costs, so also look at the absolute difference from configuration A′ (ms).
+- `MODE=quick` is noisy; use `full` results for comparisons.
+- All traffic uses the loopback interface. WAN effects appear as model values under `wan` in `summary.json`.
 
-## ライセンス
+## License
 
-MIT License（`LICENSE` を参照）。
+MIT License (see `LICENSE`).
