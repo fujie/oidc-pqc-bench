@@ -1,8 +1,8 @@
 {
  "env": {
   "label": "azure-epyc7763-4vcpu",
-  "instance_type": "",
-  "notes": "",
+  "instance_type": "Standard_B4as_v2",
+  "notes": "instance_type added after the run",
   "timestamp": "2026-12-21T04:31:01+00:00",
   "mode": "full",
   "os": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",

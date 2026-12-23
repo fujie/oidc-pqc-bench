@@ -104,7 +104,7 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 | `apple-m6-mac-mini` | Apple M6 | Mac mini |
 | `apple-m2-macbook-air` | Apple M2 | MacBook Air |
 | `cloud-xeon-2vcpu-sandbox` | Intel Xeon（2 vCPU） | クラウドVM上のコンテナ。論文の基準環境 |
-| `azure-epyc7763-4vcpu` | AMD EPYC 7763（4 vCPU） | Azure VM |
+| `azure-epyc7763-4vcpu` | AMD EPYC 7763（4 vCPU） | Azure VM、Standard_B4as_v2（バースト型） |
 | `intel-celeron-n5095` | Intel Celeron N5095 | 小型PC |
 
 次の2つは比較には使わず、記録として残しています。

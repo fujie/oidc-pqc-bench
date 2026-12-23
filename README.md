@@ -104,7 +104,7 @@ These are the measurements used in the paper. All were taken with the same pinne
 | `apple-m6-mac-mini` | Apple M6 | Mac mini |
 | `apple-m2-macbook-air` | Apple M2 | MacBook Air |
 | `cloud-xeon-2vcpu-sandbox` | Intel Xeon (2 vCPUs) | Container on a cloud VM; the paper's reference environment |
-| `azure-epyc7763-4vcpu` | AMD EPYC 7763 (4 vCPUs) | Azure VM |
+| `azure-epyc7763-4vcpu` | AMD EPYC 7763 (4 vCPUs) | Azure VM, Standard_B4as_v2 (burstable) |
 | `intel-celeron-n5095` | Intel Celeron N5095 | Small-form-factor PC |
 
 The following two are kept as records and are not used in comparisons:
