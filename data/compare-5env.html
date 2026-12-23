@@ -12,14 +12,14 @@ th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.n
 <tr><td>apple-m6-mac-mini</td><td>Apple M6</td><td>arm64</td><td>12</td><td>16.0</td><td>- / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>Apple clang version 21.0.0 (clang-2100.4.1.1)</td><td>full</td><td>2026-12-21T05:49:39+00:00</td></tr>
 <tr><td>apple-m2-macbook-air</td><td>Apple M2</td><td>arm64</td><td>8</td><td>24.0</td><td>- / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>Apple clang version 21.0.0 (clang-2100.5.3.3)</td><td>full</td><td>2026-12-21T04:17:21+00:00</td></tr>
 <tr><td>claude-sandbox (2 vCPU cloud VM)</td><td>Intel(R) Xeon(R) Processor @ 2.30GHz</td><td>x86_64</td><td>2</td><td>7.8</td><td>docker / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0</td><td>full</td><td>2026-12-21T03:59:05+00:00</td></tr>
-<tr><td>azure-epyc7763-4vcpu (Standard_B4as_v2)</td><td>AMD EPYC 7763 64-Core Processor</td><td>x86_64</td><td>4</td><td>15.6</td><td>microsoft / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0</td><td>full</td><td>2026-12-21T04:31:01+00:00</td></tr>
+<tr><td>azure-epyc7763-4vcpu (Standard_D4as_v5)</td><td>AMD EPYC 7763 64-Core Processor</td><td>x86_64</td><td>4</td><td>15.6</td><td>microsoft / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0</td><td>full</td><td>2026-12-23T03:47:24+00:00</td></tr>
 <tr><td>intel-celeron-n5095</td><td>Intel(R) Celeron(R) N5095 @ 2.00GHz</td><td>x86_64</td><td>4</td><td>14.9</td><td>none / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0</td><td>full</td><td>2026-12-21T05:59:48+00:00</td></tr>
 </table>
 <h2>Headline ratios</h2><table><tr><th>Environment</th><th>ML-DSA-44 sign ÷ ES256</th><th>ML-DSA-44 verify ÷ ES256</th><th>ML-DSA-44 signs/s/core</th><th>E2E cold: B vs A′</th><th>E2E cold: E vs A′</th><th>E2E cold: F vs A′</th><th>E2E CPU: E vs A′</th></tr>
 <tr><td class='lab'>apple-m6-mac-mini</td><td>16.8×</td><td>1.26×</td><td>5,593</td><td>+35%</td><td>+90%</td><td>+145%</td><td>+117%</td></tr>
 <tr><td class='lab'>apple-m2-macbook-air</td><td>16.6×</td><td>1.25×</td><td>3,096</td><td>+7%</td><td>+40%</td><td>+77%</td><td>+98%</td></tr>
 <tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td><td>14.6×</td><td>1.26×</td><td>2,199</td><td>+9%</td><td>+46%</td><td>+93%</td><td>+74%</td></tr>
-<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_B4as_v2)</td><td>21.5×</td><td>1.73×</td><td>1,575</td><td>+12%</td><td>+70%</td><td>+122%</td><td>+103%</td></tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td><td>22.3×</td><td>1.71×</td><td>1,484</td><td>+10%</td><td>+69%</td><td>+127%</td><td>+103%</td></tr>
 <tr><td class='lab'>intel-celeron-n5095</td><td>23.1×</td><td>1.74×</td><td>738</td><td>+12%</td><td>+91%</td><td>+170%</td><td>+139%</td></tr>
 </table>
 <h2>E1. JWS primitives</h2>
@@ -52,14 +52,14 @@ th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.n
 <td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>810.3 µs</span></div></td>
 <td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>476.7 µs</span></div></td>
 </tr>
-<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_B4as_v2)</td>
-<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>29.6 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>37.1 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>669.2 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>635.1 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:39%'></span><span class='v'>1,068.5 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>1,292.8 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>698.5 µs</span></div></td>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>30.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>37.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>665.8 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>673.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:40%'></span><span class='v'>1,109.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:46%'></span><span class='v'>1,263.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>692.2 µs</span></div></td>
 </tr>
 <tr><td class='lab'>intel-celeron-n5095</td>
 <td><div class='cell'><span class='bar' style='width:2%'></span><span class='v'>58.6 µs</span></div></td>
@@ -100,14 +100,14 @@ th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.n
 <td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>217.5 µs</span></div></td>
 <td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>157.7 µs</span></div></td>
 </tr>
-<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_B4as_v2)</td>
-<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>74.4 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>112.9 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:3%'></span><span class='v'>24.3 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:19%'></span><span class='v'>128.6 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>197.3 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>305.6 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:32%'></span><span class='v'>208.6 µs</span></div></td>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>74.8 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>112.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:3%'></span><span class='v'>24.4 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:19%'></span><span class='v'>128.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>197.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:46%'></span><span class='v'>305.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:31%'></span><span class='v'>207.5 µs</span></div></td>
 </tr>
 <tr><td class='lab'>intel-celeron-n5095</td>
 <td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>160.4 µs</span></div></td>
@@ -147,13 +147,13 @@ th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.n
 <td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>1,709 µs</span></div></td>
 <td><div class='cell'><span class='bar' style='width:38%'></span><span class='v'>2,288 µs</span></div></td>
 </tr>
-<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_B4as_v2)</td>
-<td><div class='cell'><span class='bar' style='width:12%'></span><span class='v'>749 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:15%'></span><span class='v'>901 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:21%'></span><span class='v'>1,250 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>1,744 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:41%'></span><span class='v'>2,442 µs</span></div></td>
-<td><div class='cell'><span class='bar' style='width:56%'></span><span class='v'>3,343 µs</span></div></td>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:12%'></span><span class='v'>746 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:15%'></span><span class='v'>900 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>1,243 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>1,710 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:40%'></span><span class='v'>2,375 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:48%'></span><span class='v'>2,865 µs</span></div></td>
 </tr>
 <tr><td class='lab'>intel-celeron-n5095</td>
 <td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>1,358 µs</span></div></td>
@@ -195,14 +195,14 @@ th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.n
 <td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>9.90 ms</span></div></td>
 <td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>13.12 ms</span></div></td>
 </tr>
-<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_B4as_v2)</td>
-<td><div class='cell'><span class='bar' style='width:31%'></span><span class='v'>8.88 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>7.03 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>7.89 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>9.93 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:37%'></span><span class='v'>10.54 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:42%'></span><span class='v'>11.92 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:56%'></span><span class='v'>15.61 ms</span></div></td>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:27%'></span><span class='v'>7.61 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:21%'></span><span class='v'>5.85 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>6.40 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>8.49 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:31%'></span><span class='v'>8.86 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>9.89 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>13.30 ms</span></div></td>
 </tr>
 <tr><td class='lab'>intel-celeron-n5095</td>
 <td><div class='cell'><span class='bar' style='width:52%'></span><span class='v'>14.59 ms</span></div></td>
@@ -243,14 +243,14 @@ th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.n
 <td><div class='cell'><span class='bar' style='width:37%'></span><span class='v'>7.01 ms</span></div></td>
 <td><div class='cell'><span class='bar' style='width:53%'></span><span class='v'>10.08 ms</span></div></td>
 </tr>
-<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_B4as_v2)</td>
-<td><div class='cell'><span class='bar' style='width:32%'></span><span class='v'>6.16 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>4.25 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>4.27 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:37%'></span><span class='v'>7.03 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>6.30 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:34%'></span><span class='v'>6.55 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>8.94 ms</span></div></td>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:27%'></span><span class='v'>5.29 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:18%'></span><span class='v'>3.51 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>3.84 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>5.81 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>6.32 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:34%'></span><span class='v'>6.62 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>9.05 ms</span></div></td>
 </tr>
 <tr><td class='lab'>intel-celeron-n5095</td>
 <td><div class='cell'><span class='bar' style='width:55%'></span><span class='v'>10.48 ms</span></div></td>
@@ -291,14 +291,14 @@ th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.n
 <td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>10.42 ms</span></div></td>
 <td><div class='cell'><span class='bar' style='width:44%'></span><span class='v'>14.01 ms</span></div></td>
 </tr>
-<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_B4as_v2)</td>
-<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>8.17 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>6.43 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>7.11 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>9.27 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:31%'></span><span class='v'>9.90 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:41%'></span><span class='v'>13.03 ms</span></div></td>
-<td><div class='cell'><span class='bar' style='width:55%'></span><span class='v'>17.39 ms</span></div></td>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>7.29 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>5.49 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:18%'></span><span class='v'>5.96 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>8.13 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:27%'></span><span class='v'>8.60 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>11.13 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>14.86 ms</span></div></td>
 </tr>
 <tr><td class='lab'>intel-celeron-n5095</td>
 <td><div class='cell'><span class='bar' style='width:44%'></span><span class='v'>13.92 ms</span></div></td>

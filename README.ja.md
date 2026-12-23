@@ -104,12 +104,13 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 | `apple-m6-mac-mini` | Apple M6 | Mac mini |
 | `apple-m2-macbook-air` | Apple M2 | MacBook Air |
 | `cloud-xeon-2vcpu-sandbox` | Intel Xeon（2 vCPU） | クラウドVM上のコンテナ。論文の基準環境 |
-| `azure-epyc7763-4vcpu` | AMD EPYC 7763（4 vCPU） | Azure VM、Standard_B4as_v2（バースト型） |
+| `azure-epyc7763-4vcpu` | AMD EPYC 7763（4 vCPU） | Azure VM、Standard_D4as_v5 |
 | `intel-celeron-n5095` | Intel Celeron N5095 | 小型PC |
 
-次の2つは比較には使わず、記録として残しています。
+次の3つは比較には使わず、記録として残しています。
 
 - `apple-m2-macbook-air-wheel-unoptimized`：cryptographyの配布wheelを使った旧版での計測。同梱OpenSSLが最適化なしでビルドされており、ML-DSA-44署名が約9.5倍遅く出ています。ソースからビルドするようにした理由です。
+- `azure-epyc7763-4vcpu-b4as-v2-burstable`：バースト型サイズ（Standard_B4as_v2）での当初の計測。ラン間で19%ばらついたため、Standard_D4as_v5での計測（3%）に差し替えました。
 - `cloud-xeon-2vcpu-sandbox-wheel-openssl402`：論文初稿の計測（E1・E3はwheel同梱のOpenSSL 4.0.2を使用）。
 
 `data/compare-5env.html` と `data/compare-5env.csv` は、上の5環境を `tools/compare.py` でまとめたものです。

@@ -5,13 +5,13 @@
   "sig_bytes": 256,
   "id_token_bytes": 899,
   "jwks_bytes": 407,
-  "keygen_us": 44850.638333333336,
-  "sign_us": 669.1941596244131,
-  "verify_us": 24.34887052200614,
-  "jws_sign_us": 684.8068365384615,
-  "jws_verify_us": 36.42643352450469,
-  "sign_us_stdev": 1.019928912881899,
-  "verify_us_stdev": 0.025209237456259682
+  "keygen_us": 49973.3278,
+  "sign_us": 665.7715654205608,
+  "verify_us": 24.431957512420766,
+  "jws_sign_us": 684.2669230769231,
+  "jws_verify_us": 37.10299237644584,
+  "sign_us_stdev": 3.1145690348780657,
+  "verify_us_stdev": 0.008677453657381607
  },
  {
   "alg": "ES256",
@@ -19,13 +19,13 @@
   "sig_bytes": 64,
   "id_token_bytes": 643,
   "jwks_bytes": 160,
-  "keygen_us": 20.249986510093166,
-  "sign_us": 29.569694237147598,
-  "verify_us": 74.41079060052219,
-  "jws_sign_us": 43.799321494182486,
-  "jws_verify_us": 88.06551893234015,
-  "sign_us_stdev": 0.11729262554150492,
-  "verify_us_stdev": 0.07324136781195942
+  "keygen_us": 21.307656702989103,
+  "sign_us": 30.17384004192872,
+  "verify_us": 74.81814893617022,
+  "jws_sign_us": 44.69691510611735,
+  "jws_verify_us": 88.35186894409938,
+  "sign_us_stdev": 1.4045369326731312,
+  "verify_us_stdev": 8.634413231614854
  },
  {
   "alg": "Ed25519",
@@ -33,13 +33,13 @@
   "sig_bytes": 64,
   "id_token_bytes": 643,
   "jwks_bytes": 113,
-  "keygen_us": 37.76974494233314,
-  "sign_us": 37.13462068069629,
-  "verify_us": 112.89008774703558,
-  "jws_sign_us": 47.12345109054858,
-  "jws_verify_us": 124.10762303664922,
-  "sign_us_stdev": 0.012267507185869685,
-  "verify_us_stdev": 0.0187470474272937
+  "keygen_us": 37.978324441922055,
+  "sign_us": 37.225209854014594,
+  "verify_us": 112.51056501182033,
+  "jws_sign_us": 47.41890444591904,
+  "jws_verify_us": 126.25682409850484,
+  "sign_us_stdev": 0.013004549085811843,
+  "verify_us_stdev": 0.6012869494675903
  },
  {
   "alg": "ML-DSA-44",
@@ -47,13 +47,13 @@
   "sig_bytes": 2420,
   "id_token_bytes": 3789,
   "jwks_bytes": 1824,
-  "keygen_us": 124.30365348980853,
-  "sign_us": 635.06940990991,
-  "verify_us": 128.57791809180918,
-  "jws_sign_us": 671.1528909952607,
-  "jws_verify_us": 146.40808838643372,
-  "sign_us_stdev": 25.353916481218175,
-  "verify_us_stdev": 0.22997785203556564
+  "keygen_us": 124.3136452012384,
+  "sign_us": 673.6569484126985,
+  "verify_us": 128.22175493716338,
+  "jws_sign_us": 681.6741851851851,
+  "jws_verify_us": 146.40115076923075,
+  "sign_us_stdev": 37.00174792451824,
+  "verify_us_stdev": 0.1654048217016318
  },
  {
   "alg": "ML-DSA-65",
@@ -61,13 +61,13 @@
   "sig_bytes": 3309,
   "id_token_bytes": 4974,
   "jwks_bytes": 2677,
-  "keygen_us": 208.90410427528676,
-  "sign_us": 1068.5112413793104,
-  "verify_us": 197.2717243767313,
-  "jws_sign_us": 1094.101048,
-  "jws_verify_us": 217.3766641221374,
-  "sign_us_stdev": 68.25853074902362,
-  "verify_us_stdev": 0.08807954628493064
+  "keygen_us": 208.67093762993764,
+  "sign_us": 1109.1312978723406,
+  "verify_us": 197.02784965517242,
+  "jws_sign_us": 1090.016,
+  "jws_verify_us": 217.3470337423313,
+  "sign_us_stdev": 58.17356062220574,
+  "verify_us_stdev": 0.08140700855230903
  },
  {
   "alg": "ML-DSA-87",
@@ -75,13 +75,13 @@
   "sig_bytes": 4627,
   "id_token_bytes": 6732,
   "jwks_bytes": 3530,
-  "keygen_us": 293.8839069423929,
-  "sign_us": 1292.8408508771931,
-  "verify_us": 305.55695503211996,
-  "jws_sign_us": 1241.3474392523365,
-  "jws_verify_us": 329.88029002320184,
-  "sign_us_stdev": 70.44086153676093,
-  "verify_us_stdev": 0.5714265539551729
+  "keygen_us": 293.60758590308365,
+  "sign_us": 1263.9363217391303,
+  "verify_us": 305.0785705128205,
+  "jws_sign_us": 1268.1945806451613,
+  "jws_verify_us": 329.7489815242494,
+  "sign_us_stdev": 115.55290791809408,
+  "verify_us_stdev": 0.12223308766465939
  },
  {
   "alg": "ML-DSA-44-ES256",
@@ -89,13 +89,13 @@
   "sig_bytes": 2484,
   "id_token_bytes": 3882,
   "jwks_bytes": 1916,
-  "keygen_us": 149.73506296296296,
-  "sign_us": 698.4974449541285,
-  "verify_us": 208.57687865497076,
-  "jws_sign_us": 749.1812011834319,
-  "jws_verify_us": 232.46406525285482,
-  "sign_us_stdev": 33.954540442005886,
-  "verify_us_stdev": 0.5330122003833193
+  "keygen_us": 150.43851662971176,
+  "sign_us": 692.1773618090452,
+  "verify_us": 207.53645058139537,
+  "jws_sign_us": 692.8238357487922,
+  "jws_verify_us": 231.58632032520325,
+  "sign_us_stdev": 22.76778924573693,
+  "verify_us_stdev": 0.15935285562431978
  },
  {
   "alg": "ML-DSA-65-ES256",
@@ -103,13 +103,13 @@
   "sig_bytes": 3373,
   "id_token_bytes": 5068,
   "jwks_bytes": 2770,
-  "keygen_us": 236.0985573770492,
-  "sign_us": 1049.911914893617,
-  "verify_us": 279.1031467710372,
-  "jws_sign_us": 1116.5698372093022,
-  "jws_verify_us": 306.3941526881721,
-  "sign_us_stdev": 54.497707043882926,
-  "verify_us_stdev": 0.10924840921272014
+  "keygen_us": 235.22331554524362,
+  "sign_us": 1108.7839276315788,
+  "verify_us": 278.639892578125,
+  "jws_sign_us": 1098.23108,
+  "jws_verify_us": 305.1899636752137,
+  "sign_us_stdev": 53.912450097927746,
+  "verify_us_stdev": 0.22024314426724415
  },
  {
   "alg": "ML-DSA-44-Ed25519",
@@ -117,12 +117,12 @@
   "sig_bytes": 2484,
   "id_token_bytes": 3885,
   "jwks_bytes": 1874,
-  "keygen_us": 165.28064226973686,
-  "sign_us": 687.5498630136987,
-  "verify_us": 244.03111452991453,
-  "jws_sign_us": 707.7549626168225,
-  "jws_verify_us": 265.6169162011173,
-  "sign_us_stdev": 32.528761671575914,
-  "verify_us_stdev": 0.6963393484018879
+  "keygen_us": 164.31220983606556,
+  "sign_us": 680.1744768518518,
+  "verify_us": 242.84631802721088,
+  "jws_sign_us": 707.1983,
+  "jws_verify_us": 264.03524214417746,
+  "sign_us_stdev": 24.13759581689899,
+  "verify_us_stdev": 0.1120862859160226
  }
 ]
