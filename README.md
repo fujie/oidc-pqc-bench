@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-This package measures the performance overhead of making OpenID Connect post-quantum ready (ML-DSA token signatures, hybrid TLS key exchange, ML-DSA certificates) on any server or cloud VM, and compares the results across environments. It runs the same experiments (E1–E3) as the paper "Post-Quantum OpenID Connect".
+This package measures the performance overhead of making OpenID Connect post-quantum ready (ML-DSA token signatures, hybrid TLS key exchange, ML-DSA certificates) on any server or cloud VM, and compares the results across environments. It runs the same experiments (E1–E3) as the paper "Post-Quantum OpenID Connect" ([arXiv:2612.40065](https://arxiv.org/abs/2612.40065)).
 
 **The scripts pin the versions of Python, the libraries and OpenSSL for you.** The system Python and OpenSSL are not used.
 
@@ -121,6 +121,23 @@ The following three are kept as records and are not used in comparisons:
 - For the cryptographic primitives (E1, E2), ratios (e.g. ML-DSA-44 sign ÷ ES256 sign) compare across environments better than absolute values. For the end-to-end flow (E3), percentage increases depend on the harness's fixed costs, so also look at the absolute difference from configuration A′ (ms).
 - `MODE=quick` is noisy; use `full` results for comparisons.
 - All traffic uses the loopback interface. WAN effects appear as model values under `wan` in `summary.json`.
+
+## Citation
+
+If you use this benchmark or its data, please cite the paper:
+
+```bibtex
+@misc{fujie2026pqoidc,
+  title         = {Post-Quantum {OpenID} {Connect}: Measuring the Performance Overhead of {ML-DSA} Token Signatures and Hybrid {TLS} in Authorization Code Flows},
+  author        = {Fujie, Naohiro and Suzuki, Shigeya},
+  year          = {2026},
+  eprint        = {2612.40065},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  doi           = {10.48550/arXiv.2612.40065},
+  url           = {https://arxiv.org/abs/2612.40065}
+}
+```
 
 ## License
 

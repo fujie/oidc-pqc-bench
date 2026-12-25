@@ -2,7 +2,7 @@
 
 [English](README.md) | **日本語**
 
-OpenID ConnectのPQC対応（ML-DSAトークン署名、ハイブリッドTLS鍵合意、ML-DSA証明書）による性能オーバーヘッドを、任意のサーバやクラウドVMで計測し、環境間で比較するためのパッケージです。論文「Post-Quantum OpenID Connect」の計測（E1〜E3）と同じ内容を実行します。
+OpenID ConnectのPQC対応（ML-DSAトークン署名、ハイブリッドTLS鍵合意、ML-DSA証明書）による性能オーバーヘッドを、任意のサーバやクラウドVMで計測し、環境間で比較するためのパッケージです。論文「Post-Quantum OpenID Connect」（[arXiv:2612.40065](https://arxiv.org/abs/2612.40065)）の計測（E1〜E3）と同じ内容を実行します。
 
 **Python・ライブラリ・OpenSSLのバージョンはスクリプトが自動でそろえます。** システムにあるPythonやOpenSSLは使いません。
 
@@ -121,6 +121,23 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 - 暗号処理単体（E1・E2）は、絶対値より比率（ML-DSA-44署名÷ES256署名など）の方が環境間で比べやすくなります。E2E（E3）の増加率はハーネスの固定費に左右されるため、構成A′との差（ms）もあわせて見てください。
 - `MODE=quick` はばらつきが大きいため、比較には `full` の結果を使ってください。
 - 通信はすべてループバックです。WANの影響は `summary.json` の `wan` にモデル値として出ます。
+
+## 引用
+
+このベンチマークやデータを利用する場合は、次の論文を引用してください。
+
+```bibtex
+@misc{fujie2026pqoidc,
+  title         = {Post-Quantum {OpenID} {Connect}: Measuring the Performance Overhead of {ML-DSA} Token Signatures and Hybrid {TLS} in Authorization Code Flows},
+  author        = {Fujie, Naohiro and Suzuki, Shigeya},
+  year          = {2026},
+  eprint        = {2612.40065},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  doi           = {10.48550/arXiv.2612.40065},
+  url           = {https://arxiv.org/abs/2612.40065}
+}
+```
 
 ## ライセンス
 
