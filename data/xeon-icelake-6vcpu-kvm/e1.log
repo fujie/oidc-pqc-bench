@@ -1,0 +1,9 @@
+RS256                  sig=  256B tok=  899B jwks=  407B kg=  54222.7 sign=   840.2 verify=    34.5 jws_s=   879.5 jws_v=    53.1 us
+ES256                  sig=   64B tok=  643B jwks=  160B kg=     24.6 sign=    39.2 verify=   101.0 jws_s=    57.1 jws_v=   117.6 us
+Ed25519                sig=   64B tok=  643B jwks=  113B kg=     50.8 sign=    49.5 verify=   159.9 jws_s=    66.3 jws_v=   176.5 us
+ML-DSA-44              sig= 2420B tok= 3789B jwks= 1824B kg=    176.2 sign=   844.6 verify=   173.8 jws_s=   838.9 jws_v=   204.4 us
+ML-DSA-65              sig= 3309B tok= 4974B jwks= 2677B kg=    301.2 sign=  1493.0 verify=   276.5 jws_s=  1415.6 jws_v=   313.6 us
+ML-DSA-87              sig= 4627B tok= 6732B jwks= 3530B kg=    422.5 sign=  1557.1 verify=   414.2 jws_s=  1596.9 jws_v=   450.1 us
+ML-DSA-44-ES256        sig= 2484B tok= 3882B jwks= 1916B kg=    203.7 sign=   954.5 verify=   282.7 jws_s=   988.4 jws_v=   344.5 us
+ML-DSA-65-ES256        sig= 3373B tok= 5068B jwks= 2770B kg=    346.4 sign=  1448.6 verify=   338.6 jws_s=  1514.4 jws_v=   434.4 us
+ML-DSA-44-Ed25519      sig= 2484B tok= 3885B jwks= 1874B kg=    224.7 sign=   940.0 verify=   319.6 jws_s=  1002.8 jws_v=   359.0 us

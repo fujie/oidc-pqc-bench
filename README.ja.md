@@ -115,6 +115,14 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 
 `data/compare-5env.html` と `data/compare-5env.csv` は、上の5環境を `tools/compare.py` でまとめたものです。
 
+### 提供いただいた計測結果
+
+第三者が同じ固定ツールチェーンを使い、`MODE=full` で計測した結果です。論文の第1版より後の計測で、論文の5環境には含まれません。
+
+| ディレクトリ | CPU | 備考 | 提供者 |
+| --- | --- | --- | --- |
+| `xeon-icelake-6vcpu-kvm` | Intel Xeon、Ice Lake（6 vCPU） | oVirt/KVMのゲスト。vCPUは1コアのソケット6個として見える構成。GCC 16.2.0 | Mayur Agnihotri, Head of Threat Research, StraightArc Technologies Pvt Ltd（[ORCID 0009-0007-0137-3780](https://orcid.org/0009-0007-0137-3780)） |
+
 ## 正確に計測するための注意
 
 - 計測中は他の負荷をかけないでください。クラウドではバースト型（AWSのt系など）を避け、専有に近いインスタンスを推奨します。

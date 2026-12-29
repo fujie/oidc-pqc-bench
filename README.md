@@ -115,6 +115,14 @@ The following three are kept as records and are not used in comparisons:
 
 `data/compare-5env.html` and `data/compare-5env.csv` combine the five environments above using `tools/compare.py`.
 
+### Contributed runs
+
+Runs by other people with the same pinned toolchain in `MODE=full`. They were made after the paper's v1 and are not part of its five environments.
+
+| Directory | CPU | Notes | Contributed by |
+| --- | --- | --- | --- |
+| `xeon-icelake-6vcpu-kvm` | Intel Xeon, Ice Lake (6 vCPUs) | oVirt/KVM guest; the vCPUs are presented as six single-core sockets. GCC 16.2.0 | Mayur Agnihotri, Head of Threat Research, StraightArc Technologies Pvt Ltd ([ORCID 0009-0007-0137-3780](https://orcid.org/0009-0007-0137-3780)) |
+
 ## Tips for accurate measurements
 
 - Keep the machine otherwise idle during a run. In the cloud, avoid burstable instances (such as AWS t-series) and prefer instances close to dedicated.
