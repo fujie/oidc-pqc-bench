@@ -126,6 +126,23 @@ Runs by other people with the same pinned toolchain in `MODE=full`. They were ma
 
 `wsl2-x86_64-8vcpu-first-run` is kept as a record and is not used in comparisons. It is an earlier full run on the same laptop with the same toolchain, before the machine was idle and on mains power. ML-DSA-44 signing came out at 30.2 times ES256 there, against 20.6 times in the clean run, and cold-login medians varied by up to 65.5% between rounds. Its byte counts are identical to every other run.
 
+### Compiler and AVX-512 test
+
+`data/openssl-variants/openssl-variants.json` holds a separate test of how much the C compiler and AVX-512 affect ML-DSA-44. It is not a harness run: it uses `openssl speed` on one cloud Xeon (2.1 GHz, 2 vCPUs), 15 rounds per variant, so do not compare its values with E1. All variants build OpenSSL 3.6.5 with the same options as `setup.sh`.
+
+| Variant | ML-DSA-44 sign, median (µs) |
+| --- | --- |
+| GCC 13.3.0 | 542 |
+| GCC 13.3.0, AVX-512 masked with `OPENSSL_ia32cap` | 581 |
+| GCC 14.2.0 | 552 |
+| Clang 18.1.3 | 485 |
+
+The machine is a shared VM and single rounds ranged from 438 to 1,010 µs. To repeat the test, build OpenSSL once per compiler (`CC=gcc-14 ./Configure --prefix=PREFIX --libdir=lib no-docs no-tests -O3`), then run on Linux:
+
+```
+python3 tools/openssl_variants.py 15 out.json gcc13=PREFIX1 gcc13-noavx512=PREFIX1:noavx512 gcc14=PREFIX2 clang18=PREFIX3
+```
+
 ## Tips for accurate measurements
 
 - Keep the machine otherwise idle during a run. In the cloud, avoid burstable instances (such as AWS t-series) and prefer instances close to dedicated.

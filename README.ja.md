@@ -126,6 +126,23 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 
 `wsl2-x86_64-8vcpu-first-run` は記録として残したもので、比較には使いません。同じノートPCと同じツールチェーンによる最初の計測（全実験）で、負荷と電源の条件を整える前のものです。ML-DSA-44の署名はES256の30.2倍で、条件を整えた計測の20.6倍と大きく異なり、新規接続時のログイン時間の中央値はラウンド間で最大65.5%変動しました。バイト数はほかのすべての計測と一致しています。
 
+### コンパイラとAVX-512の影響の確認
+
+`data/openssl-variants/openssl-variants.json` は、CコンパイラとAVX-512がML-DSA-44に与える影響を別に調べた結果です。ハーネスの計測ではなく、クラウド上のXeon 1台（2.1 GHz、2 vCPU）で `openssl speed` を条件ごとに15回実行したものなので、E1の値とは比べないでください。どの条件も、`setup.sh` と同じオプションでOpenSSL 3.6.5をビルドしています。
+
+| 条件 | ML-DSA-44の署名、中央値（µs） |
+| --- | --- |
+| GCC 13.3.0 | 542 |
+| GCC 13.3.0、`OPENSSL_ia32cap` でAVX-512を無効化 | 581 |
+| GCC 14.2.0 | 552 |
+| Clang 18.1.3 | 485 |
+
+共有の仮想マシンのため、1回ごとの値は438〜1,010 µsの幅がありました。再現するには、コンパイラごとにOpenSSLをビルドし（`CC=gcc-14 ./Configure --prefix=PREFIX --libdir=lib no-docs no-tests -O3`）、Linuxで次を実行します。
+
+```
+python3 tools/openssl_variants.py 15 out.json gcc13=PREFIX1 gcc13-noavx512=PREFIX1:noavx512 gcc14=PREFIX2 clang18=PREFIX3
+```
+
 ## 正確に計測するための注意
 
 - 計測中は他の負荷をかけないでください。クラウドではバースト型（AWSのt系など）を避け、専有に近いインスタンスを推奨します。
