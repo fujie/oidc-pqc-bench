@@ -122,6 +122,9 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 | ディレクトリ | CPU | 備考 | 提供者 |
 | --- | --- | --- | --- |
 | `xeon-icelake-6vcpu-kvm` | Intel Xeon、Ice Lake（6 vCPU） | oVirt/KVMのゲスト。vCPUは1コアのソケット6個として見える構成。GCC 16.2.0 | Mayur Agnihotri, Head of Threat Research, StraightArc Technologies Pvt Ltd（[ORCID 0009-0007-0137-3780](https://orcid.org/0009-0007-0137-3780)） |
+| `wsl2-x86_64-8vcpu` | Intel Core i5-8265U（8スレッド） | ノートPC。WSL2上のKali Linux。ほかの処理がない状態で、電源につないで計測。E1のみ。GCC 15.2.0 | Mayur Agnihotri（同上） |
+
+`wsl2-x86_64-8vcpu-first-run` は記録として残したもので、比較には使いません。同じノートPCと同じツールチェーンによる最初の計測（全実験）で、負荷と電源の条件を整える前のものです。ML-DSA-44の署名はES256の30.2倍で、条件を整えた計測の20.6倍と大きく異なり、新規接続時のログイン時間の中央値はラウンド間で最大65.5%変動しました。バイト数はほかのすべての計測と一致しています。
 
 ## 正確に計測するための注意
 

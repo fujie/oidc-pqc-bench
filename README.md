@@ -122,6 +122,9 @@ Runs by other people with the same pinned toolchain in `MODE=full`. They were ma
 | Directory | CPU | Notes | Contributed by |
 | --- | --- | --- | --- |
 | `xeon-icelake-6vcpu-kvm` | Intel Xeon, Ice Lake (6 vCPUs) | oVirt/KVM guest; the vCPUs are presented as six single-core sockets. GCC 16.2.0 | Mayur Agnihotri, Head of Threat Research, StraightArc Technologies Pvt Ltd ([ORCID 0009-0007-0137-3780](https://orcid.org/0009-0007-0137-3780)) |
+| `wsl2-x86_64-8vcpu` | Intel Core i5-8265U (8 threads) | Laptop, Kali Linux on WSL2, idle and on mains power. E1 only. GCC 15.2.0 | Mayur Agnihotri (as above) |
+
+`wsl2-x86_64-8vcpu-first-run` is kept as a record and is not used in comparisons. It is an earlier full run on the same laptop with the same toolchain, before the machine was idle and on mains power. ML-DSA-44 signing came out at 30.2 times ES256 there, against 20.6 times in the clean run, and cold-login medians varied by up to 65.5% between rounds. Its byte counts are identical to every other run.
 
 ## Tips for accurate measurements
 
