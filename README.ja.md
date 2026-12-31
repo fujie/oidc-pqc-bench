@@ -81,7 +81,7 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 
 `results/<LABEL>-<日時>/` に次のファイルができ、同名の `.tar.gz` にまとめられます。
 
-- `env.json`：CPU、コア数、OS、仮想化、各バージョン、`pinned_ok`（固定バージョンどおりに実行できたか）
+- `env.json`：CPU、コア数、OS、仮想化、各バージョン、`pinned_ok`（固定バージョンどおりに実行できたか）。`cpu_detail` には、CPUのファミリーとモデル、キャッシュ容量、報告されたクロックを記録します。x86-64では、計測の前に測った実効クロックとTSCの周波数も入ります。仮想マシンの中で見えるクロックは公称値の場合があるので、測った値を使ってください。2026年12月31日より前の計測には `cpu_detail` がありません
 - `jws.json`、`tls_raw.jsonl`、`e2e_runs.json`：生データ
 - `summary.json`、`summary.md`：集計結果（中央値、構成A′比の増加率、WANモデル）
 

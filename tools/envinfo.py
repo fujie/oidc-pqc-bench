@@ -1,5 +1,5 @@
 """Record the machine and software environment of a benchmark run (env.json)."""
-import json, os, platform, subprocess, sys, socket, datetime
+import json, os, platform, subprocess, sys, socket, datetime, tempfile
 
 
 def sh(cmd):
@@ -26,6 +26,45 @@ def cpu_info():
     elif sys.platform == "darwin":
         info["model"] = sh("sysctl -n machdep.cpu.brand_string")
     return info
+
+
+def cpu_detail():
+    """Identification, clock and caches. Inside a guest the reported MHz can be nominal,
+    so clock_probe measures the effective clock (x86-64 only) before the benchmark starts."""
+    d = {}
+    if os.path.exists("/proc/cpuinfo"):
+        want = {"cpu family": "family", "model": "model", "stepping": "stepping",
+                "microcode": "microcode", "cpu mhz": "reported_mhz"}
+        for line in open("/proc/cpuinfo"):
+            k, _, v = line.partition(":")
+            k = want.get(k.strip().lower())
+            if k and k not in d:
+                d[k] = v.strip()
+        lscpu = sh("LC_ALL=C lscpu")
+        for line in lscpu.splitlines():
+            k, _, v = line.partition(":")
+            k = k.strip().lower()
+            if k in ("cpu max mhz", "thread(s) per core", "core(s) per socket", "socket(s)",
+                     "l1d cache", "l1i cache", "l2 cache", "l3 cache"):
+                d[k.replace(" ", "_").replace("(s)", "s")] = v.strip()
+    elif sys.platform == "darwin":
+        for line in sh("sysctl hw.perflevel0 hw.perflevel1 hw.l1dcachesize hw.l1icachesize hw.l2cachesize").splitlines():
+            k, _, v = line.partition(":")
+            d[k.strip()] = v.strip()
+    d["clock_probe"] = clock_probe()
+    return d
+
+
+def clock_probe():
+    if platform.machine().lower() not in ("x86_64", "amd64"):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = os.path.join(tmp, "cpu_clock")
+        out = sh(f"cc -O2 -o '{exe}' '{os.path.join(HERE, 'tools', 'cpu_clock.c')}' && '{exe}'")
+    try:
+        return json.loads(out)
+    except ValueError:
+        return None
 
 
 def mem_gb():
@@ -100,6 +139,7 @@ def main():
         "arch": platform.machine(),
         "cpu_model": cpu["model"],
         "cpu_flags": cpu["flags"],
+        "cpu_detail": cpu_detail(),
         "logical_cpus": os.cpu_count(),
         "mem_gb": mem_gb(),
         "virtualization": sh("systemd-detect-virt 2>/dev/null") or "",

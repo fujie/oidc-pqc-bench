@@ -81,7 +81,7 @@ The image runs the same `setup.sh`, so the versions are identical to a native ru
 
 Each run writes the following files to `results/<LABEL>-<timestamp>/` and packs them into a `.tar.gz` of the same name.
 
-- `env.json`: CPU, core count, OS, virtualization, versions, and `pinned_ok` (whether the run used the pinned versions)
+- `env.json`: CPU, core count, OS, virtualization, versions, and `pinned_ok` (whether the run used the pinned versions). `cpu_detail` holds the CPU family and model, cache sizes, the reported clock and, on x86-64, the effective clock and TSC rate measured before the benchmark. The clock reported inside a virtual machine can be nominal, so use the measured one. Runs recorded before 31 December 2026 do not have `cpu_detail`
 - `jws.json`, `tls_raw.jsonl`, `e2e_runs.json`: raw data
 - `summary.json`, `summary.md`: summary (medians, increase over configuration A′, WAN model)
 
