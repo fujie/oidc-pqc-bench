@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang='ja'><head><meta charset='utf-8'><title>OIDC PQC benchmark comparison</title><style>
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#222}
+h1{font-size:22px}h2{font-size:18px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{font-size:15px;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}th,td{border-bottom:1px solid #eee;padding:5px 8px;text-align:left;vertical-align:middle}
+th{background:#fafafa;font-weight:600}.lab{white-space:nowrap;font-weight:500}.note{color:#666;font-size:13px;margin:2px 0}
+.cell{position:relative;height:18px;min-width:90px}.bar{position:absolute;left:0;top:3px;height:12px;background:#c9d6ea;border-radius:2px}
+.v{position:relative;padding-left:4px;font-variant-numeric:tabular-nums}.env td{font-size:12px}
+</style></head><body>
+<h1>OIDC PQC benchmark — cross-environment comparison</h1>
+<p class='note'>7 runs. Lower is better for all time metrics. Ratios and % differences are the most comparable figures across machines; absolute times depend on CPU and virtualization.</p>
+<h2>Environments</h2><table class='env'><tr><th>Label</th><th>CPU</th><th>Arch</th><th>vCPU</th><th>Mem GB</th><th>Virt / container</th><th>cryptography (OpenSSL)</th><th>TLS OpenSSL</th><th>Python</th><th>Pinned toolchain</th><th>Compiler</th><th>Mode</th><th>Time (UTC)</th></tr>
+<tr><td>apple-m6-mac-mini</td><td>Apple M6</td><td>arm64</td><td>12</td><td>16.0</td><td>- / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>Apple clang version 21.0.0 (clang-2100.4.1.1)</td><td>full</td><td>2026-12-21T05:49:39+00:00</td></tr>
+<tr><td>apple-m2-macbook-air</td><td>Apple M2</td><td>arm64</td><td>8</td><td>24.0</td><td>- / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>Apple clang version 21.0.0 (clang-2100.5.3.3)</td><td>full</td><td>2026-12-21T04:17:21+00:00</td></tr>
+<tr><td>claude-sandbox (2 vCPU cloud VM)</td><td>Intel(R) Xeon(R) Processor @ 2.30GHz</td><td>x86_64</td><td>2</td><td>7.8</td><td>docker / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0</td><td>full</td><td>2026-12-21T03:59:05+00:00</td></tr>
+<tr><td>azure-epyc7763-4vcpu (Standard_D4as_v5)</td><td>AMD EPYC 7763 64-Core Processor</td><td>x86_64</td><td>4</td><td>15.6</td><td>microsoft / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0</td><td>full</td><td>2026-12-23T03:47:24+00:00</td></tr>
+<tr><td>intel-celeron-n5095</td><td>Intel(R) Celeron(R) N5095 @ 2.00GHz</td><td>x86_64</td><td>4</td><td>14.9</td><td>none / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0</td><td>full</td><td>2026-12-21T05:59:48+00:00</td></tr>
+<tr><td>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td><td>Intel Xeon Processor (Icelake)</td><td>x86_64</td><td>6</td><td>11.7</td><td>kvm / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Debian 16.2.0-5) 16.2.0</td><td>full</td><td>2026-12-28T09:48:36+00:00</td></tr>
+<tr><td>wsl2-x86_64-8vcpu (wsl2-laptop)</td><td>Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz</td><td>x86_64</td><td>8</td><td>7.7</td><td>wsl / native</td><td>50.0.1 (OpenSSL 3.6.5 29 Sep 2026)</td><td>OpenSSL 3.6.5 29 Sep 2026</td><td>3.13.18</td><td>yes</td><td>cc (Debian 15.2.0-17) 15.2.0</td><td>full</td><td>2026-12-29T15:45:56+00:00</td></tr>
+</table>
+<h2>Headline ratios</h2><table><tr><th>Environment</th><th>ML-DSA-44 sign ÷ ES256</th><th>ML-DSA-44 verify ÷ ES256</th><th>ML-DSA-44 signs/s/core</th><th>E2E cold: B vs A′</th><th>E2E cold: E vs A′</th><th>E2E cold: F vs A′</th><th>E2E CPU: E vs A′</th></tr>
+<tr><td class='lab'>apple-m6-mac-mini</td><td>16.8×</td><td>1.26×</td><td>5,593</td><td>+35%</td><td>+90%</td><td>+145%</td><td>+117%</td></tr>
+<tr><td class='lab'>apple-m2-macbook-air</td><td>16.6×</td><td>1.25×</td><td>3,096</td><td>+7%</td><td>+40%</td><td>+77%</td><td>+98%</td></tr>
+<tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td><td>14.6×</td><td>1.26×</td><td>2,199</td><td>+9%</td><td>+46%</td><td>+93%</td><td>+74%</td></tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td><td>22.3×</td><td>1.71×</td><td>1,484</td><td>+10%</td><td>+69%</td><td>+127%</td><td>+103%</td></tr>
+<tr><td class='lab'>intel-celeron-n5095</td><td>23.1×</td><td>1.74×</td><td>738</td><td>+12%</td><td>+91%</td><td>+170%</td><td>+139%</td></tr>
+<tr><td class='lab'>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td><td>21.5×</td><td>1.72×</td><td>1,184</td><td>+4%</td><td>+63%</td><td>+113%</td><td>+99%</td></tr>
+<tr><td class='lab'>wsl2-x86_64-8vcpu (wsl2-laptop)</td><td>20.6×</td><td>1.96×</td><td>1,420</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+</table>
+<h2>E1. JWS primitives</h2>
+<h3>Sign time</h3>
+<table><tr><th>Environment</th><th>ES256</th><th>EdDSA</th><th>RS256</th><th>ML-DSA-44</th><th>ML-DSA-65</th><th>ML-DSA-87</th><th>ML-DSA-44-ES256</th></tr>
+<tr><td class='lab'>apple-m6-mac-mini</td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>10.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>11.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>273.3 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:6%'></span><span class='v'>178.8 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>292.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:12%'></span><span class='v'>340.4 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:7%'></span><span class='v'>195.8 µs</span></div></td>
+</tr>
+<tr><td class='lab'>apple-m2-macbook-air</td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>19.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>26.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:18%'></span><span class='v'>516.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>323.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:19%'></span><span class='v'>543.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>607.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:12%'></span><span class='v'>342.5 µs</span></div></td>
+</tr>
+<tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>31.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>28.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>291.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:16%'></span><span class='v'>454.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>688.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>810.3 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>476.7 µs</span></div></td>
+</tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>30.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>37.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>665.8 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>673.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:40%'></span><span class='v'>1,109.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:46%'></span><span class='v'>1,263.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>692.2 µs</span></div></td>
+</tr>
+<tr><td class='lab'>intel-celeron-n5095</td>
+<td><div class='cell'><span class='bar' style='width:2%'></span><span class='v'>58.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:2%'></span><span class='v'>74.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:54%'></span><span class='v'>1,498.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:49%'></span><span class='v'>1,355.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:80%'></span><span class='v'>2,197.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:100%'></span><span class='v'>2,728.3 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:57%'></span><span class='v'>1,565.2 µs</span></div></td>
+</tr>
+<tr><td class='lab'>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>39.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>49.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>840.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>844.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:54%'></span><span class='v'>1,493.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:57%'></span><span class='v'>1,557.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:34%'></span><span class='v'>954.5 µs</span></div></td>
+</tr>
+<tr><td class='lab'>wsl2-x86_64-8vcpu (wsl2-laptop)</td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>34.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>36.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>565.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>704.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:38%'></span><span class='v'>1,045.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>1,293.4 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:26%'></span><span class='v'>721.0 µs</span></div></td>
+</tr>
+</table>
+<h3>Verify time</h3>
+<table><tr><th>Environment</th><th>ES256</th><th>EdDSA</th><th>RS256</th><th>ML-DSA-44</th><th>ML-DSA-65</th><th>ML-DSA-87</th><th>ML-DSA-44-ES256</th></tr>
+<tr><td class='lab'>apple-m6-mac-mini</td>
+<td><div class='cell'><span class='bar' style='width:4%'></span><span class='v'>28.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:4%'></span><span class='v'>30.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:1%'></span><span class='v'>8.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:5%'></span><span class='v'>36.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:8%'></span><span class='v'>55.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:13%'></span><span class='v'>88.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>65.4 µs</span></div></td>
+</tr>
+<tr><td class='lab'>apple-m2-macbook-air</td>
+<td><div class='cell'><span class='bar' style='width:8%'></span><span class='v'>52.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>76.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:2%'></span><span class='v'>16.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>65.8 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:15%'></span><span class='v'>100.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>159.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:18%'></span><span class='v'>118.6 µs</span></div></td>
+</tr>
+<tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td>
+<td><div class='cell'><span class='bar' style='width:13%'></span><span class='v'>88.3 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:13%'></span><span class='v'>85.7 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:2%'></span><span class='v'>18.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>111.4 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:21%'></span><span class='v'>139.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>217.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>157.7 µs</span></div></td>
+</tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>74.8 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>112.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:3%'></span><span class='v'>24.4 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:19%'></span><span class='v'>128.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>197.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:46%'></span><span class='v'>305.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:31%'></span><span class='v'>207.5 µs</span></div></td>
+</tr>
+<tr><td class='lab'>intel-celeron-n5095</td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>160.4 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:36%'></span><span class='v'>234.3 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:8%'></span><span class='v'>52.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:42%'></span><span class='v'>279.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:64%'></span><span class='v'>421.4 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:100%'></span><span class='v'>649.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:68%'></span><span class='v'>444.7 µs</span></div></td>
+</tr>
+<tr><td class='lab'>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td>
+<td><div class='cell'><span class='bar' style='width:15%'></span><span class='v'>101.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>159.9 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:5%'></span><span class='v'>34.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:26%'></span><span class='v'>173.8 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:42%'></span><span class='v'>276.5 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:63%'></span><span class='v'>414.2 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:43%'></span><span class='v'>282.7 µs</span></div></td>
+</tr>
+<tr><td class='lab'>wsl2-x86_64-8vcpu (wsl2-laptop)</td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>73.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>114.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:3%'></span><span class='v'>23.6 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>143.1 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>216.0 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:61%'></span><span class='v'>401.3 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>219.9 µs</span></div></td>
+</tr>
+</table>
+<h2>E2. TLS 1.3 full handshake (client + server CPU)</h2>
+<h3>Handshake CPU</h3>
+<p class='note'>Bytes on the wire do not depend on the machine; see summary.md of any run.</p>
+<table><tr><th>Environment</th><th>ECDSA/X25519</th><th>ECDSA/X25519MLKEM768</th><th>RSA/X25519</th><th>ML-DSA-44/hybrid</th><th>ML-DSA-65/hybrid</th><th>ML-DSA-87/hybrid</th></tr>
+<tr><td class='lab'>apple-m6-mac-mini</td>
+<td><div class='cell'><span class='bar' style='width:3%'></span><span class='v'>224 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:4%'></span><span class='v'>268 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:7%'></span><span class='v'>433 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:8%'></span><span class='v'>480 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>658 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:13%'></span><span class='v'>816 µs</span></div></td>
+</tr>
+<tr><td class='lab'>apple-m2-macbook-air</td>
+<td><div class='cell'><span class='bar' style='width:7%'></span><span class='v'>420 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:8%'></span><span class='v'>492 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:13%'></span><span class='v'>819 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:14%'></span><span class='v'>864 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:19%'></span><span class='v'>1,176 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>1,480 µs</span></div></td>
+</tr>
+<tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td>
+<td><div class='cell'><span class='bar' style='width:9%'></span><span class='v'>539 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>706 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>701 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>1,239 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>1,709 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:38%'></span><span class='v'>2,288 µs</span></div></td>
+</tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:12%'></span><span class='v'>746 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:15%'></span><span class='v'>900 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>1,243 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>1,710 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:40%'></span><span class='v'>2,375 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:48%'></span><span class='v'>2,865 µs</span></div></td>
+</tr>
+<tr><td class='lab'>intel-celeron-n5095</td>
+<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>1,358 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:27%'></span><span class='v'>1,625 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:41%'></span><span class='v'>2,485 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:58%'></span><span class='v'>3,461 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:80%'></span><span class='v'>4,768 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:100%'></span><span class='v'>5,925 µs</span></div></td>
+</tr>
+<tr><td class='lab'>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td>
+<td><div class='cell'><span class='bar' style='width:15%'></span><span class='v'>941 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:19%'></span><span class='v'>1,144 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>1,677 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:41%'></span><span class='v'>2,438 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:56%'></span><span class='v'>3,352 µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:65%'></span><span class='v'>3,897 µs</span></div></td>
+</tr>
+<tr><td class='lab'>wsl2-x86_64-8vcpu (wsl2-laptop)</td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– µs</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– µs</span></div></td>
+</tr>
+</table>
+<h2>E3. End-to-end Authorization Code flow</h2>
+<p class='note'>A: RS256 · A′: ES256 (baseline) · B: PQ key agreement only · C: ML-DSA-44 tokens · D: ML-DSA-44-ES256 composite tokens · E: full PQ ML-DSA-44 · F: full PQ ML-DSA-65</p>
+<h3>Login latency, all connections new (4 TLS handshakes per login)</h3>
+<table><tr><th>Environment</th><th>A</th><th>A&#x27;</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+<tr><td class='lab'>apple-m6-mac-mini</td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>2.81 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:6%'></span><span class='v'>1.69 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:8%'></span><span class='v'>2.29 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>2.85 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>3.01 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>3.21 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:14%'></span><span class='v'>4.14 ms</span></div></td>
+</tr>
+<tr><td class='lab'>apple-m2-macbook-air</td>
+<td><div class='cell'><span class='bar' style='width:21%'></span><span class='v'>6.05 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:16%'></span><span class='v'>4.66 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>5.00 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:21%'></span><span class='v'>5.96 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>6.21 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>6.52 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>8.24 ms</span></div></td>
+</tr>
+<tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td>
+<td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>8.23 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:24%'></span><span class='v'>6.80 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:26%'></span><span class='v'>7.43 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:32%'></span><span class='v'>9.10 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>9.82 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>9.90 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>13.12 ms</span></div></td>
+</tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:27%'></span><span class='v'>7.61 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:21%'></span><span class='v'>5.85 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>6.40 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>8.49 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:31%'></span><span class='v'>8.86 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>9.89 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>13.30 ms</span></div></td>
+</tr>
+<tr><td class='lab'>intel-celeron-n5095</td>
+<td><div class='cell'><span class='bar' style='width:52%'></span><span class='v'>14.59 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:36%'></span><span class='v'>10.28 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:41%'></span><span class='v'>11.51 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:57%'></span><span class='v'>16.02 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:61%'></span><span class='v'>17.15 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:70%'></span><span class='v'>19.60 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:100%'></span><span class='v'>27.79 ms</span></div></td>
+</tr>
+<tr><td class='lab'>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td>
+<td><div class='cell'><span class='bar' style='width:45%'></span><span class='v'>12.58 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:36%'></span><span class='v'>10.05 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:37%'></span><span class='v'>10.44 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:49%'></span><span class='v'>13.72 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:54%'></span><span class='v'>15.15 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:59%'></span><span class='v'>16.40 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:76%'></span><span class='v'>21.39 ms</span></div></td>
+</tr>
+<tr><td class='lab'>wsl2-x86_64-8vcpu (wsl2-laptop)</td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+</tr>
+</table>
+<h3>Login latency, pooled back channel (2 TLS handshakes per login)</h3>
+<table><tr><th>Environment</th><th>A</th><th>A&#x27;</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+<tr><td class='lab'>apple-m6-mac-mini</td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>1.99 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:5%'></span><span class='v'>1.00 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:6%'></span><span class='v'>1.27 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>1.93 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:10%'></span><span class='v'>2.07 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:11%'></span><span class='v'>2.10 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:14%'></span><span class='v'>2.70 ms</span></div></td>
+</tr>
+<tr><td class='lab'>apple-m2-macbook-air</td>
+<td><div class='cell'><span class='bar' style='width:21%'></span><span class='v'>4.16 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:13%'></span><span class='v'>2.65 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:15%'></span><span class='v'>2.89 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>3.87 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>4.19 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>4.23 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>5.35 ms</span></div></td>
+</tr>
+<tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td>
+<td><div class='cell'><span class='bar' style='width:26%'></span><span class='v'>4.96 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:22%'></span><span class='v'>4.36 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>4.52 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:34%'></span><span class='v'>6.60 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:34%'></span><span class='v'>6.46 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:37%'></span><span class='v'>7.01 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:53%'></span><span class='v'>10.08 ms</span></div></td>
+</tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:27%'></span><span class='v'>5.29 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:18%'></span><span class='v'>3.51 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>3.84 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>5.81 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>6.32 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:34%'></span><span class='v'>6.62 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>9.05 ms</span></div></td>
+</tr>
+<tr><td class='lab'>intel-celeron-n5095</td>
+<td><div class='cell'><span class='bar' style='width:55%'></span><span class='v'>10.48 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:32%'></span><span class='v'>6.24 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>6.81 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:61%'></span><span class='v'>11.57 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:66%'></span><span class='v'>12.69 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:69%'></span><span class='v'>13.23 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:100%'></span><span class='v'>18.95 ms</span></div></td>
+</tr>
+<tr><td class='lab'>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td>
+<td><div class='cell'><span class='bar' style='width:44%'></span><span class='v'>8.50 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:32%'></span><span class='v'>6.10 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>6.36 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:51%'></span><span class='v'>9.83 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:58%'></span><span class='v'>11.00 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:56%'></span><span class='v'>10.70 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:74%'></span><span class='v'>14.13 ms</span></div></td>
+</tr>
+<tr><td class='lab'>wsl2-x86_64-8vcpu (wsl2-laptop)</td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+</tr>
+</table>
+<h3>Total CPU per login (OP+RP+RS), cold</h3>
+<table><tr><th>Environment</th><th>A</th><th>A&#x27;</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+<tr><td class='lab'>apple-m6-mac-mini</td>
+<td><div class='cell'><span class='bar' style='width:6%'></span><span class='v'>2.15 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:4%'></span><span class='v'>1.36 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:4%'></span><span class='v'>1.52 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:6%'></span><span class='v'>2.13 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:7%'></span><span class='v'>2.29 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:9%'></span><span class='v'>2.96 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:12%'></span><span class='v'>3.96 ms</span></div></td>
+</tr>
+<tr><td class='lab'>apple-m2-macbook-air</td>
+<td><div class='cell'><span class='bar' style='width:13%'></span><span class='v'>4.19 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:8%'></span><span class='v'>2.80 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:9%'></span><span class='v'>3.03 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:12%'></span><span class='v'>4.07 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:14%'></span><span class='v'>4.55 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>5.56 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>7.42 ms</span></div></td>
+</tr>
+<tr><td class='lab'>claude-sandbox (2 vCPU cloud VM)</td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>7.31 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:19%'></span><span class='v'>6.01 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:20%'></span><span class='v'>6.51 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>8.15 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:28%'></span><span class='v'>8.91 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:33%'></span><span class='v'>10.42 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:44%'></span><span class='v'>14.01 ms</span></div></td>
+</tr>
+<tr><td class='lab'>azure-epyc7763-4vcpu (Standard_D4as_v5)</td>
+<td><div class='cell'><span class='bar' style='width:23%'></span><span class='v'>7.29 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:17%'></span><span class='v'>5.49 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:18%'></span><span class='v'>5.96 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:25%'></span><span class='v'>8.13 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:27%'></span><span class='v'>8.60 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:35%'></span><span class='v'>11.13 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:47%'></span><span class='v'>14.86 ms</span></div></td>
+</tr>
+<tr><td class='lab'>intel-celeron-n5095</td>
+<td><div class='cell'><span class='bar' style='width:44%'></span><span class='v'>13.92 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>9.30 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:32%'></span><span class='v'>10.34 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:49%'></span><span class='v'>15.59 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:52%'></span><span class='v'>16.43 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:70%'></span><span class='v'>22.24 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:100%'></span><span class='v'>31.52 ms</span></div></td>
+</tr>
+<tr><td class='lab'>xeon-icelake-6vcpu-kvm (ovirt-kvm-6vcpu)</td>
+<td><div class='cell'><span class='bar' style='width:37%'></span><span class='v'>11.82 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:29%'></span><span class='v'>9.17 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:30%'></span><span class='v'>9.70 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:42%'></span><span class='v'>13.24 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:46%'></span><span class='v'>14.51 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:57%'></span><span class='v'>18.27 ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:76%'></span><span class='v'>23.99 ms</span></div></td>
+</tr>
+<tr><td class='lab'>wsl2-x86_64-8vcpu (wsl2-laptop)</td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+<td><div class='cell'><span class='bar' style='width:0%'></span><span class='v'>– ms</span></div></td>
+</tr>
+</table>
+</body></html>

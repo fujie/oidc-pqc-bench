@@ -97,7 +97,7 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 
 ## 公開データ（`data/`）
 
-論文で使った計測結果です。すべて同じ固定ツールチェーン（OpenSSL 3.6.5 `-O3`、cryptography 50.0.1をソースからビルド）で、`MODE=full` で計測しました。
+論文で使った計測結果です。第1版は次の5台を使い、第2版は下の「提供いただいた計測結果」の2台を加えた7台を使っています。すべて同じ固定ツールチェーン（OpenSSL 3.6.5 `-O3`、cryptography 50.0.1をソースからビルド）で、`MODE=full` で計測しました。
 
 | ディレクトリ | CPU | 備考 |
 | --- | --- | --- |
@@ -113,11 +113,11 @@ docker run --rm -v "$PWD/results:/bench/results" -e LABEL=aws-c7i-large -e INSTA
 - `azure-epyc7763-4vcpu-b4as-v2-burstable`：バースト型サイズ（Standard_B4as_v2）での当初の計測。ラン間で19%ばらついたため、Standard_D4as_v5での計測（3%）に差し替えました。
 - `cloud-xeon-2vcpu-sandbox-wheel-openssl402`：論文初稿の計測（E1・E3はwheel同梱のOpenSSL 4.0.2を使用）。
 
-`data/compare-5env.html` と `data/compare-5env.csv` は、上の5環境を `tools/compare.py` でまとめたものです。
+`data/compare-7env.html` と `data/compare-7env.csv` は、第2版の7台を `tools/compare.py` でまとめたものです。ノートPCはトークンの計測（E1）だけです。`data/compare-5env.html` と `data/compare-5env.csv` は、第1版の5台を同じ方法で比べたものです。
 
 ### 提供いただいた計測結果
 
-第三者が同じ固定ツールチェーンを使い、`MODE=full` で計測した結果です。論文の第1版より後の計測で、論文の5環境には含まれません。
+第三者が同じ固定ツールチェーンを使い、`MODE=full` で計測した結果です。論文の第1版より後の計測で、第2版に含めています。
 
 | ディレクトリ | CPU | 備考 | 提供者 |
 | --- | --- | --- | --- |

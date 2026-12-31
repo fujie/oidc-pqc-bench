@@ -97,7 +97,7 @@ This produces `compare.html` (environment list, key ratios, E1–E3 comparison t
 
 ## Published data (`data/`)
 
-These are the measurements used in the paper. All were taken with the same pinned toolchain (OpenSSL 3.6.5 `-O3`, cryptography 50.0.1 built from source) in `MODE=full`.
+These are the measurements used in the paper. Version 1 used the first five machines; version 2 adds the two contributed ones below, which makes seven. All were taken with the same pinned toolchain (OpenSSL 3.6.5 `-O3`, cryptography 50.0.1 built from source) in `MODE=full`.
 
 | Directory | CPU | Notes |
 | --- | --- | --- |
@@ -113,11 +113,11 @@ The following three are kept as records and are not used in comparisons:
 - `azure-epyc7763-4vcpu-b4as-v2-burstable`: an earlier run on a burstable size (Standard_B4as_v2). It varied by 19% between runs and was replaced by the Standard_D4as_v5 run (3%).
 - `cloud-xeon-2vcpu-sandbox-wheel-openssl402`: the measurement for the paper's first draft (E1 and E3 used OpenSSL 4.0.2 bundled in the wheel).
 
-`data/compare-5env.html` and `data/compare-5env.csv` combine the five environments above using `tools/compare.py`.
+`data/compare-7env.html` and `data/compare-7env.csv` combine all seven machines of version 2 using `tools/compare.py`; the laptop has token measurements (E1) only. `data/compare-5env.html` and `data/compare-5env.csv` are the same comparison for the five machines of version 1.
 
 ### Contributed runs
 
-Runs by other people with the same pinned toolchain in `MODE=full`. They were made after the paper's v1 and are not part of its five environments.
+Runs by other people with the same pinned toolchain in `MODE=full`. They were made after version 1 of the paper and are included in version 2.
 
 | Directory | CPU | Notes | Contributed by |
 | --- | --- | --- | --- |
